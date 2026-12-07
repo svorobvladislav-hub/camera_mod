@@ -1,0 +1,59 @@
+name: Build UltraCam50X ULTRA APK (186MB Offline AI)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate or unpack UltraCam50X project
+        run: |
+          if [ -f "UltraCam50X_Android.zip" ] && [ ! -d "app" ] && [ ! -d "UltraCam50X/app" ]; then
+            unzip -o UltraCam50X_Android.zip
+          fi
+          if [ -f "app/build.gradle.kts" ]; then
+            echo "PROJECT_DIR=." >> $GITHUB_ENV
+          elif [ -f "UltraCam50X/app/build.gradle.kts" ]; then
+            echo "PROJECT_DIR=UltraCam50X" >> $GITHUB_ENV
+          else
+            echo "ERROR: Не найден app/build.gradle.kts! Загрузи UltraCam50X_Android.zip в корень репозитория."
+            exit 1
+          fi
+
+      - name: Download 6-Model Flagship Offline AI Suite (~186MB)
+        run: |
+          mkdir -p "${PROJECT_DIR}/app/src/main/assets/models"
+          curl -fSL "https://huggingface.co/huggingworld/onnx-image-models/resolve/main/1xUnderExposureCorrection_compact.onnx" -o "${PROJECT_DIR}/app/src/main/assets/models/exposure_under.onnx"
+          curl -fSL "https://huggingface.co/huggingworld/onnx-image-models/resolve/main/1xOverExposureCorrection_compact2.onnx" -o "${PROJECT_DIR}/app/src/main/assets/models/exposure_over.onnx"
+          curl -fSL "https://huggingface.co/huggingworld/onnx-image-models/resolve/main/4x-ClearRealityV1-fp32-opset17.onnx" -o "${PROJECT_DIR}/app/src/main/assets/models/clear_reality_4x.onnx"
+          curl -fSL "https://huggingface.co/Heliosoph/swinir-onnx/resolve/main/swinir_denoising_color_25.onnx" -o "${PROJECT_DIR}/app/src/main/assets/models/swinir_denoise.onnx"
+          curl -fSL "https://huggingface.co/huggingworld/onnx-image-models/resolve/main/2x-realesrgan-x2plus.onnx" -o "${PROJECT_DIR}/app/src/main/assets/models/realesrgan_x2plus.onnx"
+          curl -fSL "https://huggingface.co/huggingworld/onnx-image-models/resolve/main/4x-UltraSharp-fp32-opset17.onnx" -o "${PROJECT_DIR}/app/src/main/assets/models/ultrasharp_4x.onnx"
+          ls -lh "${PROJECT_DIR}/app/src/main/assets/models/"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UltraCam50X-ULTRA-186MB-APK
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
