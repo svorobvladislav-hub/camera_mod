@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UltraCam 50X</string>
+    <string name="leica_mode">LEICA</string>
+    <string name="processing_burst">Склейка 8 кадров и AI-детализация...</string>
+    <string name="camera_permission_needed">Нужен доступ к камере для съёмки</string>
+</resources>

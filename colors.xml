@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_black">#0A0A0C</color>
+    <color name="surface_dark">#18181D</color>
+    <color name="leica_red">#D92B2B</color>
+    <color name="text_primary">#F5F5F7</color>
+    <color name="text_secondary">#9E9EA8</color>
+    <color name="accent_gold">#E0B866</color>
+</resources>
