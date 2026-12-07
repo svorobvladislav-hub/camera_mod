@@ -14,15 +14,21 @@ jobs:
 
       - name: Locate or unpack UltraCam50X project
         run: |
-          if [ -f "UltraCam50X_Android.zip" ] && [ ! -d "app" ] && [ ! -d "UltraCam50X/app" ]; then
-            unzip -o UltraCam50X_Android.zip
-          fi
-          if [ -f "app/build.gradle.kts" ]; then
-            echo "PROJECT_DIR=." >> $GITHUB_ENV
-          elif [ -f "UltraCam50X/app/build.gradle.kts" ]; then
-            echo "PROJECT_DIR=UltraCam50X" >> $GITHUB_ENV
+          ls -la
+          for z in *.zip; do
+            if [ -f "$z" ]; then
+              echo "Unpacking: $z"
+              unzip -o "$z"
+            fi
+          done
+          APP_GRADLE=$(find . -path "*/app/build.gradle.kts" | head -n 1)
+          if [ -n "$APP_GRADLE" ]; then
+            PROJECT_DIR=$(dirname "$(dirname "$APP_GRADLE")")
+            echo "Found project in: $PROJECT_DIR"
+            echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
           else
-            echo "ERROR: Не найден app/build.gradle.kts! Загрузи UltraCam50X_Android.zip в корень репозитория."
+            echo "ERROR: app/build.gradle.kts не найден. Файлы в репо:"
+            find . -maxdepth 3
             exit 1
           fi
 
